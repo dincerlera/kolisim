@@ -247,7 +247,7 @@ st.set_page_config(page_title="Stokastik Lojistik Simülasyonu", layout="wide")
 
 st.sidebar.header("Senaryo Parametreleri")
 target_boxes_range = st.sidebar.slider("Gereken Koli Sayısı", min_value=10000, max_value=400000, value=(50000, 100000), step=1000)
-distance_range = st.sidebar.slider("Mesafe (km)", min_value=50, max_value=750, value=(200, 400), step=10)
+distance = st.sidebar.slider("Mesafe (km)", min_value=50, max_value=750, value=300, step=10)
 
 st.sidebar.subheader("Üretim Vardiyası")
 shift_label = st.sidebar.radio(
@@ -262,19 +262,45 @@ st.sidebar.caption("Her koli tipinin kendi talep payı, tedarik süresi (lead ti
 
 # Araştırma temelli varsayılanlar: temel gıda hızlı/bol; bebek/bakım yavaş ve değişken (kritik darboğaz).
 box_type_defaults = [
-    {"ad": "Temel Gıda",           "pay": 50, "int": (12, 24), "qty": (15000, 40000)},
-    {"ad": "Hijyen",               "pay": 20, "int": (24, 48), "qty": (8000, 20000)},
-    {"ad": "Bebek / Bakım",        "pay": 15, "int": (48, 96), "qty": (4000, 12000)},
-    {"ad": "Diğer (Su/Battaniye)", "pay": 15, "int": (36, 72), "qty": (6000, 15000)},
+    {"ad": "Temel Gıda",           "int": (12, 24), "qty": (15000, 40000)},
+    {"ad": "Hijyen",               "int": (24, 48), "qty": (8000, 20000)},
+    {"ad": "Bebek / Bakım",        "int": (48, 96), "qty": (4000, 12000)},
+    {"ad": "Diğer (Su/Battaniye)", "int": (36, 72), "qty": (6000, 15000)},
 ]
 
 box_type_config = []
 for d in box_type_defaults:
     with st.sidebar.expander(f"{d['ad']} kolisi", expanded=False):
-        pay = st.slider("Talep payı (%)", min_value=0, max_value=100, value=d["pay"], step=5, key=f"pay_{d['ad']}")
         int_range = st.slider("Tedarik süresi (saat)", min_value=1, max_value=168, value=d["int"], step=1, key=f"int_{d['ad']}")
         qty_range = st.slider("Tedarik miktarı", min_value=1000, max_value=100000, value=d["qty"], step=1000, key=f"qty_{d['ad']}")
-    box_type_config.append({"ad": d["ad"], "pay": pay, "int_range": int_range, "qty_range": qty_range})
+    box_type_config.append({"ad": d["ad"], "int_range": int_range, "qty_range": qty_range})
+
+st.sidebar.subheader("Dağılım Senaryoları (radar)")
+st.sidebar.caption("Radar, koli tipi talep dağılımı senaryolarını karşılaştırır. Paylar: Gıda/Hijyen/Bebek/Diğer (%).")
+
+# Talep dağılımı senaryoları (G/H/B/D %). Mesafe sabittir; radar dağılımları karşılaştırır.
+DAGILIM_SENARYOLARI = {
+    "Referans (50/20/15/15)":            (50, 20, 15, 15),
+    "Eşit dağılım (25/25/25/25)":        (25, 25, 25, 25),
+    "Gıda ağırlıklı (70/10/10/10)":      (70, 10, 10, 10),
+    "Hijyen ağırlıklı (10/70/10/10)":    (10, 70, 10, 10),
+    "Bebek ağırlıklı (10/10/70/10)":     (10, 10, 70, 10),
+    "Su/Batt. ağırlıklı (10/10/10/70)":  (10, 10, 10, 70),
+    "Sadece Temel Gıda (100/0/0/0)":     (100, 0, 0, 0),
+    "Sadece Hijyen (0/100/0/0)":         (0, 100, 0, 0),
+    "Sadece Bebek/Bakım (0/0/100/0)":    (0, 0, 100, 0),
+    "Sadece Su+Battaniye (0/0/0/100)":   (0, 0, 0, 100),
+    "Gıda+Hijyen (50/50/0/0)":           (50, 50, 0, 0),
+    "Bebek+Su/Batt. (0/0/50/50)":        (0, 0, 50, 50),
+    "Akut ilk müdahale (40/15/10/35)":   (40, 15, 10, 35),
+    "Uzamış kriz (35/30/20/15)":         (35, 30, 20, 15),
+    "Kış koşulları (30/15/15/40)":       (30, 15, 15, 40),
+}
+secili_senaryolar = st.sidebar.multiselect(
+    "Karşılaştırılacak dağılımlar",
+    options=list(DAGILIM_SENARYOLARI.keys()),
+    default=list(DAGILIM_SENARYOLARI.keys())[:4],
+)
 
 st.sidebar.subheader("Tır ve Lojistik")
 st.sidebar.caption("Tır her zaman hazır · saatte 2 tır × 1.500 koli")
@@ -288,12 +314,11 @@ breakdown_dur_range = st.sidebar.slider("Duruş Süresi (Dakika)", min_value=0, 
 st.sidebar.markdown("---")
 st.sidebar.subheader("Simülasyon Ayarları")
 num_runs = st.sidebar.slider("Simülasyon Koşu Sayısı", min_value=30, max_value=1000, value=30, step=10)
-num_distance_scen = st.sidebar.slider("Mesafe Senaryo Sayısı (radar)", min_value=2, max_value=6, value=4, step=1)
 
 with st.sidebar.expander("Maliyet parametreleri"):
-    cost_box_unit = st.slider("Birim koli maliyeti", 1, 50, 10, 1)
-    cost_km_unit = st.slider("Tır km başına maliyet", 1, 100, 20, 1)
-    cost_labor_daily = st.slider("Günlük vardiya işçiliği (tek)", 10000, 200000, 50000, 5000)
+    cost_box_unit = st.slider("Birim koli maliyeti", 1, 50, 15, 1)
+    cost_km_unit = st.slider("Tır km başına maliyet", 1, 100, 50, 1)
+    cost_labor_daily = st.slider("Günlük vardiya işçiliği (tek)", 100000, 300000, 216000, 1000)
     cost_double_factor = st.slider("Çift vardiya maliyet çarpanı", 1.0, 2.0, 1.8, 0.1)
 
 cost_params = {
@@ -303,44 +328,41 @@ cost_params = {
 
 # Başlığın dinamik hale getirilmesi
 st.title("Migros Yardım Kolisi Operasyonu: Karar Destek Simülasyonu")
-st.markdown(f"Farklı **mesafe senaryoları** için sistem her biri **{num_runs} kez** çalıştırılır; beş karar kriteri "
+st.markdown(f"Farklı **koli tipi dağılım senaryoları** için sistem her biri **{num_runs} kez** çalıştırılır; beş karar kriteri "
             f"(yanıt hızı, maliyet etkinliği, güvenilirlik, kaynak verimliliği, kritik kapsama) örümcek ağı grafiğinde karşılaştırılır.")
 
 CRIT_KEYS = ["time", "cost", "disruption", "waste", "critical"]
 CRIT_LABELS = ["Yanıt hızı", "Maliyet etkinliği", "Güvenilirlik", "Kaynak verimliliği", "Kritik kapsama"]
 
 if st.sidebar.button("Başlat", type="primary"):
-    # Senaryo hedefi tüm mesafelerde sabit tutulur (adil karşılaştırma)
+    # Senaryo hedefi tüm dağılımlarda sabit tutulur (adil karşılaştırma)
     target_boxes = int(random.uniform(target_boxes_range[0], target_boxes_range[1]))
-    d_lo, d_hi = float(distance_range[0]), float(distance_range[1])
-    if d_hi <= d_lo:
-        distances = [d_lo]
-    else:
-        distances = [float(x) for x in np.linspace(d_lo, d_hi, num_distance_scen)]
+    senaryolar = secili_senaryolar or list(DAGILIM_SENARYOLARI.keys())[:4]
 
-    with st.spinner(f"{target_boxes:,} koli için {len(distances)} mesafe × {num_runs} replikasyon hesaplanıyor..."):
+    with st.spinner(f"{target_boxes:,} koli için {len(senaryolar)} dağılım × {num_runs} replikasyon hesaplanıyor..."):
         progress_bar = st.progress(0)
-        total_iter = len(distances) * num_runs
+        total_iter = len(senaryolar) * num_runs
         done = 0
         sample_logs = []
         scenario_rows = []
 
-        for di, dist in enumerate(distances):
+        for si, sname in enumerate(senaryolar):
+            paylar = DAGILIM_SENARYOLARI[sname]
             acc = {k: [] for k in CRIT_KEYS}
             for i in range(num_runs):
-                is_sample = (di == 0 and i == min(4, num_runs - 1))
+                is_sample = (si == 0 and i == min(4, num_runs - 1))
 
-                # Talep payından her koli tipinin mutlak talebini türet (her koşu için taze)
-                total_pay = sum(b["pay"] for b in box_type_config) or 1
+                # Senaryo payından her koli tipinin mutlak talebini türet (her koşu için taze)
+                total_pay = sum(paylar) or 1
                 box_types = []
-                for b in box_type_config:
-                    demand = int(round(target_boxes * b["pay"] / total_pay))
+                for b, pay in zip(box_type_config, paylar):
+                    demand = int(round(target_boxes * pay / total_pay))
                     if demand > 0:
                         box_types.append({"ad": b["ad"], "demand": demand,
                                           "int_range": b["int_range"], "qty_range": b["qty_range"]})
 
                 sim = AidSimulation(
-                    distance=dist, shift=shift, box_types=box_types,
+                    distance=distance, shift=shift, box_types=box_types,
                     speed_range=speed_range,
                     breakdown_dur_range=breakdown_dur_range, breakdown_int_range=breakdown_int_range,
                     accident_prob_range=accident_prob_range,
@@ -350,14 +372,14 @@ if st.sidebar.button("Başlat", type="primary"):
                 if is_sample:
                     sample_logs = sim.logs
 
-                m = hesapla_metrikler(sim, dist, shift, cost_params)
+                m = hesapla_metrikler(sim, distance, shift, cost_params)
                 for k in CRIT_KEYS:
                     acc[k].append(m[k])
 
                 done += 1
                 progress_bar.progress(done / total_iter)
 
-            row = {"distance": dist}
+            row = {"senaryo": sname}
             for k in CRIT_KEYS:
                 row[k] = float(np.mean(acc[k]))
             scenario_rows.append(row)
@@ -371,13 +393,12 @@ if st.sidebar.button("Başlat", type="primary"):
     for r in scenario_rows:
         r["mean_score"] = float(np.mean([r["scores"][k] for k in CRIT_KEYS]))
     best = max(scenario_rows, key=lambda r: r["mean_score"])
-    dist_str = ", ".join(f"{r['distance']:.0f} km" for r in scenario_rows)
 
     st.success(
         f"### Karar Destek Özeti\n\n"
-        f"**Senaryo:** {target_boxes:,} koli, {shift_label}, {len(distances)} mesafe karşılaştırıldı "
-        f"({dist_str}). Her mesafe için {num_runs} replikasyon.\n\n"
-        f"**Çıkarım:** Beş kriterin ortalama skoruna göre en dengeli senaryo **{best['distance']:.0f} km** "
+        f"**Senaryo:** {target_boxes:,} koli, {shift_label}, {distance} km, {len(senaryolar)} dağılım karşılaştırıldı. "
+        f"Her dağılım için {num_runs} replikasyon.\n\n"
+        f"**Çıkarım:** Beş kriterin ortalama skoruna göre en dengeli dağılım **{best['senaryo']}** "
         f"(ortalama skor {best['mean_score']:.0f}/100). Radar dışa doğru genişledikçe performans iyileşir."
     )
 
@@ -385,7 +406,7 @@ if st.sidebar.button("Başlat", type="primary"):
     # ÖRÜMCEK AĞI (RADAR) GRAFİĞİ
     # ---------------------------------------------------------
     st.write("---")
-    st.header("Mesafe Senaryolarının Karar Kriterleri Radarı")
+    st.header("Dağılım Senaryolarının Karar Kriterleri Radarı")
     st.caption("Skorlar senaryolar arası göreli (0–100, dışa doğru = daha iyi). Mutlak değerler aşağıdaki tabloda.")
 
     fig_radar = go.Figure()
@@ -395,7 +416,7 @@ if st.sidebar.button("Başlat", type="primary"):
             r=vals + [vals[0]],
             theta=CRIT_LABELS + [CRIT_LABELS[0]],
             fill='toself',
-            name=f"{r['distance']:.0f} km"
+            name=r["senaryo"]
         ))
     fig_radar.update_layout(
         polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
@@ -408,7 +429,7 @@ if st.sidebar.button("Başlat", type="primary"):
     # ---------------------------------------------------------
     st.subheader("Senaryo başına ortalama ham metrikler")
     df_raw = pd.DataFrame([{
-        "Mesafe (km)": round(r["distance"]),
+        "Senaryo": r["senaryo"],
         "Yanıt hızı (saat)": round(r["time"], 1),
         "Maliyet": round(r["cost"]),
         "Kesinti indeksi": round(r["disruption"], 2),
@@ -418,10 +439,10 @@ if st.sidebar.button("Başlat", type="primary"):
     } for r in scenario_rows])
     st.dataframe(df_raw, use_container_width=True)
 
-    # Mesafeye göre tamamlanma süresi
-    fig_time = px.line(
-        df_raw, x="Mesafe (km)", y="Yanıt hızı (saat)", markers=True,
-        title="Mesafeye göre ortalama tamamlanma süresi"
+    # Dağılım senaryosuna göre tamamlanma süresi
+    fig_time = px.bar(
+        df_raw, x="Senaryo", y="Yanıt hızı (saat)",
+        title="Dağılım senaryosuna göre ortalama tamamlanma süresi"
     )
     st.plotly_chart(fig_time, use_container_width=True)
 
@@ -429,7 +450,7 @@ if st.sidebar.button("Başlat", type="primary"):
     # ÖRNEK OLAY TABLOSU
     # ---------------------------------------------------------
     st.write("---")
-    st.subheader("Örnek olay tablosu (en kısa mesafe senaryosundan bir replikasyon)")
+    st.subheader("Örnek olay tablosu (ilk dağılım senaryosundan bir replikasyon)")
     if sample_logs:
         st.dataframe(pd.DataFrame(sample_logs), use_container_width=True)
     else:
