@@ -1,5 +1,9 @@
 # Sağlamlık analizleri (tez Bölüm 4.8 ve Ek B)
 
+> **Not (Aralık 2026):** Ana uygulama genel tedarikçi modeline dönüştürüldü. Bu klasördeki
+> `kolisim_core.py` önceki (15 senaryolu) modelin kopyasıdır ve tezin önceki sürümündeki
+> sonuçları yeniden üretmek için olduğu gibi bırakılmıştır.
+
 Bu klasör, tezin Bölüm 4.8’indeki ek deneyleri üreten betikleri içerir.
 Betikler, `kolisim.py`’deki simülasyon modelini Streamlit arayüzü olmadan, Bölüm 3.9.1’deki
 sabit parametrelerle (80.000 koli, 300 km, tek vardiya, varsayılan tedarik ve risk
