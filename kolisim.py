@@ -53,6 +53,9 @@ else:
     gun = st.sidebar.slider("Destek süresi (gün)", min_value=gmin, max_value=gmax, value=gvar, step=1)
 gun = int(gun)
 
+mesafe = st.sidebar.slider("Tedarikçi deposundan afet bölgesine mesafe (km)", 10, 1500, 300, 10,
+                           help="Deterministik girdi. Yol süresi = mesafe / tır hızı.")
+
 with st.sidebar.expander("Nüfus varsayımları"):
     hane = st.number_input("Ortalama hane büyüklüğü (kişi)", 1.0, 10.0, A.HANE_BUYUKLUGU, 0.01,
                            help="TÜİK, İstatistiklerle Aile 2025: 3,08")
@@ -79,7 +82,6 @@ st.sidebar.caption(f"Günlük üretim kapasitesi: **{fmt(gunluk_kap)} koli/gün*
 tir_sayisi = st.sidebar.number_input("Tır sayısı (filo)", min_value=1, max_value=500, value=10, step=1)
 tir_kap = st.sidebar.number_input("Tır kapasitesi (koli)", min_value=100, max_value=5_000, value=1_500, step=100)
 rampa = st.sidebar.number_input("Saatte yüklenebilen tır (rampa)", min_value=1, max_value=50, value=2, step=1)
-mesafe = st.sidebar.slider("Afet bölgesine mesafe (km)", 10, 1500, 300, 10)
 
 # ---------------------------------------------------------------------------
 # YAN PANEL: 3) STOKASTİK PARAMETRELER
