@@ -11,6 +11,13 @@ model kurgusu için seçilmiştir ve arayüzde değiştirilebilir.
 # KAYNAKLAR (APA 7, kısa anahtar -> tam künye)
 # ---------------------------------------------------------------------------
 KAYNAKLAR = {
+    "AFAD2014": "Afet ve Acil Durum Yönetimi Başkanlığı. (2014). Açıklamalı afet yönetimi terimleri sözlüğü. AFAD.",
+    "VW2006": "Van Wassenhove, L. N. (2006). Humanitarian aid logistics: Supply chain management in high gear. "
+              "Journal of the Operational Research Society, 57(5), 475–489. https://doi.org/10.1057/palgrave.jors.2602125",
+    "KS2009": "Kovács, G., & Spens, K. M. (2009). Identifying challenges in humanitarian logistics. International "
+              "Journal of Physical Distribution & Logistics Management, 39(6), 506–528. https://doi.org/10.1108/09600030910985848",
+    "BirGun2023": "BirGün. (2023, 15 Şubat). AFAD, deprem bölgeleri için “öncelikli ihtiyaç malzemeleri” listesi yayımladı. "
+                  "https://www.birgun.net/haber/afad-deprem-bolgeleri-icin-oncelikli-ihtiyac-malzemeleri-listesi-yayimladi-421575",
     "EM-DAT": "CRED. (2023). EM-DAT disaster classification system. Centre for Research on the "
               "Epidemiology of Disasters, UCLouvain. https://doc.emdat.be/docs/data-structure-and-content/disaster-classification-system/",
     "IRDR": "Integrated Research on Disaster Risk. (2014). Peril classification and hazard glossary "
@@ -36,6 +43,9 @@ KAYNAKLAR = {
 
 # ---------------------------------------------------------------------------
 # AFET TÜRLERİ
+# Üst düzey ayrım tez kaynakçasındaki kaynaklardan gelir: AFAD (2014) afeti doğa, teknoloji
+# veya insan kaynaklı olay olarak tanımlar; Van Wassenhove (2006) afetleri kaynak (doğal /
+# insan kaynaklı) ve başlangıç hızı (ani / yavaş) eksenlerinde dört tipe ayırır.
 # Sınıflandırma: EM-DAT (2023 sadeleştirilmiş ağaç) doğal afet alt grupları
 # IRDR (2014) sınıflandırmasını izler. Yalnızca ayni yardım (koli) gerektirmesi
 # beklenen ana türler alınmıştır.
@@ -48,27 +58,27 @@ KAYNAKLAR = {
 # ---------------------------------------------------------------------------
 AFET_TURLERI = [
     # ad, EM-DAT grup / alt grup, (min, max, varsayılan gün), açıklama
-    {"ad": "Deprem", "grup": "Doğal / Jeofiziksel", "gun": (30, 180, 90),
+    {"ad": "Deprem", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (30, 180, 90),
      "not": "Ani başlangıçlı; barınma kaybı yaygın olduğundan destek uzun sürer."},
-    {"ad": "Volkanik aktivite", "grup": "Doğal / Jeofiziksel", "gun": (14, 120, 45),
+    {"ad": "Volkanik aktivite", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (14, 120, 45),
      "not": "Tahliye süresine bağlı olarak değişir."},
-    {"ad": "Kütle hareketi – kuru (kaya düşmesi vb.)", "grup": "Doğal / Jeofiziksel", "gun": (7, 60, 21),
+    {"ad": "Kütle hareketi – kuru (kaya düşmesi vb.)", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (7, 60, 21),
      "not": "Genellikle yerel ölçekli."},
-    {"ad": "Sel / taşkın", "grup": "Doğal / Hidrolojik", "gun": (15, 90, 30),
+    {"ad": "Sel / taşkın", "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (15, 90, 30),
      "not": "Su çekilip konutlar kullanılabilir olana kadar."},
-    {"ad": "Kütle hareketi – ıslak (heyelan, çamur akması)", "grup": "Doğal / Hidrolojik", "gun": (7, 60, 21),
+    {"ad": "Kütle hareketi – ıslak (heyelan, çamur akması)", "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (7, 60, 21),
      "not": "Genellikle yerel ölçekli."},
-    {"ad": "Fırtına (kasırga, tropik fırtına vb.)", "grup": "Doğal / Meteorolojik", "gun": (7, 60, 21),
+    {"ad": "Fırtına (kasırga, tropik fırtına vb.)", "vw": "Doğal, ani", "grup": "Doğal / Meteorolojik", "gun": (7, 60, 21),
      "not": "Ani başlangıçlı; altyapı onarımına bağlı."},
-    {"ad": "Aşırı sıcaklık (soğuk / sıcak hava dalgası)", "grup": "Doğal / Meteorolojik", "gun": (7, 45, 14),
+    {"ad": "Aşırı sıcaklık (soğuk / sıcak hava dalgası)", "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Meteorolojik", "gun": (7, 45, 14),
      "not": "Olayın süresiyle sınırlı."},
-    {"ad": "Kuraklık", "grup": "Doğal / Klimatolojik", "gun": (60, 180, 120),
+    {"ad": "Kuraklık", "vw": "Doğal, yavaş", "grup": "Doğal / Klimatolojik", "gun": (60, 180, 120),
      "not": "Yavaş başlangıçlı; uzun süreli gıda desteği."},
-    {"ad": "Orman yangını", "grup": "Doğal / Klimatolojik", "gun": (7, 45, 14),
+    {"ad": "Orman yangını", "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Klimatolojik", "gun": (7, 45, 14),
      "not": "Tahliye ve geri dönüş süresine bağlı."},
-    {"ad": "Salgın", "grup": "Doğal / Biyolojik", "gun": (30, 180, 90),
+    {"ad": "Salgın", "vw": "Doğal, yavaş (varsayım)", "grup": "Doğal / Biyolojik", "gun": (30, 180, 90),
      "not": "Hijyen ihtiyacı belirgin biçimde artar."},
-    {"ad": "Endüstriyel kaza (kimyasal, patlama vb.)", "grup": "Teknolojik / Endüstriyel kaza", "gun": (7, 60, 14),
+    {"ad": "Endüstriyel kaza (kimyasal, patlama vb.)", "vw": "İnsan kaynaklı, ani", "grup": "Teknolojik / Endüstriyel kaza", "gun": (7, 60, 14),
      "not": "Tahliye bölgesinin büyüklüğüne bağlı."},
 ]
 

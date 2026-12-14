@@ -32,10 +32,10 @@ def fmt(n):
 st.sidebar.header("1. Afet senaryosu")
 tur_adlari = [t["ad"] for t in A.AFET_TURLERI]
 tur_ad = st.sidebar.selectbox("Afet türü", tur_adlari, index=0,
-                              help="Sınıflandırma: EM-DAT (CRED, 2023) / IRDR (2014).")
+                              help="Sınıflandırma: AFAD (2014) ve Van Wassenhove (2006) üst ayrımı; alt türler EM-DAT (CRED, 2023) / IRDR (2014).")
 afet = next(t for t in A.AFET_TURLERI if t["ad"] == tur_ad)
 gmin, gmax, gvar = afet["gun"]
-st.sidebar.caption(f"**{afet['grup']}** · {afet['not']}")
+st.sidebar.caption(f"**{afet['vw']}** başlangıçlı (Van Wassenhove, 2006) · EM-DAT: {afet['grup']} · {afet['not']}")
 
 nufus = st.sidebar.slider("Etkilenen kişi sayısı", min_value=10_000, max_value=2_000_000,
                           value=100_000, step=10_000, format="%d")
