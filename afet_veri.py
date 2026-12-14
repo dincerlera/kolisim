@@ -26,6 +26,9 @@ KAYNAKLAR = {
                   "in humanitarian response (4th ed.). Practical Action Publishing. https://doi.org/10.3362/9781908176707",
     "Sphere2004": "The Sphere Project. (2004). Humanitarian charter and minimum standards in disaster response "
                   "(2nd ed.), Bölüm 4: Shelter, settlement and non-food items. The Sphere Project. [Baskı yılı doğrulanacak]",
+    "SphereFriendly": "Sphere Association. (2026). The friendly Sphere handbook: Humanitarian charter and minimum "
+                      "standards in disaster response (2018 Sphere El Kitabı'nın kısaltılmış sürümü). "
+                      "https://sphere-standards-media.s3.eu-central-1.amazonaws.com/app/uploads/2025/12/20165032/Sphere-friendly-handbook_FINAL.pdf",
     "Sphere2011": "The Sphere Project. (2011). Humanitarian charter and minimum standards in humanitarian response "
                   "(3rd ed.). Practical Action Publishing.",
     "UNICEF": "UNICEF Supply Division. (t.y.). UNICEF's WASH and dignity kit. "
@@ -128,7 +131,7 @@ KOLI_TIPLERI = [
             ("Diş macunu", "75 ml (100 g)/kişi/ay", "Sphere 2011 (SSWM aktarımı)"),
             ("Diş fırçası", "1/kişi", "Sphere 2011 (SSWM aktarımı)"),
             ("Şampuan", "250 ml/hane/ay", "Sphere 2011 (SSWM aktarımı)"),
-            ("Menstrüel hijyen malzemesi", "kültüre uygun; ek 250 g sabun/ay", "Sphere 2018, s. 102–104"),
+            ("Menstrüel hijyen malzemesi", "tek kullanımlık ped 15 adet/ay (veya yıkanabilir ped 6 adet/yıl), iç çamaşırı 6 adet/yıl, ek sabun 250 g/ay", "Sphere 2018 Hijyen std. 1.3 (Friendly Sphere 2026 özeti)"),
             ("Tıraş bıçağı, tarak, tırnak makası", "1/hane", "Sphere 2011 (SSWM aktarımı)"),
         ],
         "dayanak": "Miktarlar Sphere (2018) Hijyen geliştirme standardı 1.2–1.3. Kolinin 5 kişilik bir aileye "
@@ -146,8 +149,8 @@ KOLI_TIPLERI = [
             ("Bebek battaniyesi", "en az 100×70 cm, 1/bebek", "Sphere 2004 NFI std. 1"),
             ("Lazımlık / kepçe", "1/hane", "Sphere 2018, s. 100"),
             ("Islak mendil, pişik kremi", "yerel uygulamaya göre", "VARSAYIM"),
-            ("Mama / anne sütü muadili", "KOLİYE KONMAZ; yalnızca ihtiyacı belirlenen bebeğe kontrollü verilir",
-             "IFE Core Group 2017"),
+            ("Mama, biberon, emzik", "KOLİYE KONMAZ; yalnızca ihtiyacı belirlenen bebeğe kontrollü verilir",
+             "IFE Core Group 2017; Sphere 2018 Bebek ve küçük çocuk beslenmesi std. 4.1"),
         ],
         "dayanak": "Sphere çocuk dışkısı ve giysi/yatak standartları; mama dağıtımı IFE (2017) uyarınca koli dışı.",
     },
@@ -158,8 +161,8 @@ KOLI_TIPLERI = [
         "sphere": "WASH – Su temini + Barınma ve yerleşim (ev eşyaları)",
         "icerik": [
             ("Su bidonu (taşıma + depolama)", "2 adet × 10–20 L/hane", "Sphere 2018, s. 100"),
-            ("Battaniye", "kişi başına 1 (soğuk iklimde artırılır)", "Sphere: yeterli battaniye/yatak; adet VARSAYIM"),
-            ("Uyku matı", "kişi başına 1", "Sphere: uyku matı/yatak; adet VARSAYIM"),
+            ("Battaniye", "kişi başına en az 1 (soğuk iklimde ek battaniye ve ısı yalıtımı)", "Sphere 2018 Barınma std. 4 (Friendly Sphere 2026 özeti)"),
+            ("Yatak / uyku matı ve yatak örtüsü", "kişi başına 1", "Sphere 2018 Barınma std. 4 (Friendly Sphere 2026 özeti)"),
             ("Su ihtiyacı (bilgi)", "en az 15 L/kişi/gün; içme için 2,5–3 L", "Sphere 2018, s. 106–107"),
         ],
         "dayanak": "Tek seferlik dağıtılan hane kiti. İçme suyu sürekli ihtiyaçtır; paketli su ayrıca "
