@@ -44,6 +44,8 @@ st.sidebar.caption(
     f"{tur_ad} için destek süresinin **{gmin}–{gmax} gün** arasında olduğu varsayılmaktadır "
     f"(model varsayımı; çerçeve: IFRC DREF yardım evresi 3–4 ay, en fazla 6 ay)."
 )
+soguk = st.sidebar.checkbox("Soğuk iklim / kış koşulları", value=False,
+                            help="Sphere barınma std. 4: soğuk iklimde ek battaniye ve ısı yalıtımı → su ve battaniye kolisi ×2")
 aralik_disi = st.sidebar.checkbox("Aralık dışında bir süre gir", value=False)
 if aralik_disi:
     gun = st.sidebar.number_input("Destek süresi (gün)", min_value=1, max_value=730, value=gvar, step=1)
@@ -157,9 +159,22 @@ kits = [{"ad": r["Koli tipi"], "hedef": r["Hedef birim"], "birim_per_koli": int(
                  int(max(r["Parti min (koli)"], r["Parti max (koli)"])))}
         for _, r in tablo.iterrows()]
 
+# --- Afet türüne göre koli katsayıları -----------------------------------------------
+with st.expander(f"Afet türüne göre koli katsayıları ({tur_ad})"):
+    st.caption("0 = bu afette gerekmez, 1 = standart. Ani başlangıçlı ve yıkıcı afetlerde dört koli de gerekir; "
+               "kuraklık ve salgında nüfus genellikle konutunda kalır, battaniye/ev eşyası kiti beklenmez "
+               "(model varsayımı; gerekçe tez Bölüm 2.4). Kış seçiliyse su ve battaniye ×2 (Sphere).")
+    kcols = st.columns(len(kits))
+    for c, k in zip(kcols, kits):
+        vars_k = afet["profil"].get(k["ad"], 1) * (A.SOGUK_IKLIM_KATSAYISI.get(k["ad"], 1) if soguk else 1)
+        k["katsayi"] = c.number_input(k["ad"], 0.0, 5.0, float(vars_k), 0.1)
+
 # --- İhtiyaç hesabı ------------------------------------------------------------
 ihtiyac = ihtiyac_hesapla(nufus, gun, hane, bebek_orani, kits)
 toplam_ihtiyac = sum(r["koli"] for r in ihtiyac)
+if toplam_ihtiyac <= 0:
+    st.warning("Seçilen afet türü ve katsayılarla koli ihtiyacı sıfır çıktı; en az bir katsayıyı 0'dan büyük yapın.")
+    st.stop()
 
 st.header("İhtiyaç hesabı")
 st.markdown(
@@ -170,12 +185,12 @@ st.markdown(
 )
 df_ih = pd.DataFrame([{
     "Koli tipi": r["ad"], "Hedef birim": k["hedef"], "Birim sayısı": r["birim"],
-    "Kapsama (gün, 0=tek sefer)": r["kapsama_gun"], "Dağıtım turu": r["tur"],
+    "Kapsama (gün, 0=tek sefer)": r["kapsama_gun"], "Afet katsayısı": r["katsayi"], "Dağıtım turu": r["tur"],
     "Tur başına koli": r["koli_per_tur"], "Toplam koli": r["koli"],
     "Pay (%)": round(100 * r["koli"] / toplam_ihtiyac, 1) if toplam_ihtiyac else 0,
 } for r, k in zip(ihtiyac, kits)])
 st.dataframe(df_ih, width="stretch", hide_index=True)
-st.caption("Koli = ⌈birim sayısı / koli başına birim⌉ × ⌈destek süresi / kapsama günü⌉; tek seferlik tiplerde tur = 1.")
+st.caption("Koli = ⌈afet katsayısı × birim sayısı / koli başına birim⌉ × ⌈destek süresi / kapsama günü⌉; tek seferlik tiplerde tur = 1.")
 
 with st.expander("Koli tiplerinin içerikleri ve dayanakları"):
     for k in A.KOLI_TIPLERI:
@@ -259,7 +274,7 @@ if st.sidebar.button("Simülasyonu başlat", type="primary"):
             "Koli tipi": r["ad"], "İhtiyaç": r["koli"], "Taahhüt": talepler[r["ad"]],
             f"{gun}. gün sonunda teslim": d,
             "İhtiyaç karşılama (%)": round(100 * d / r["koli"], 1) if r["koli"] else 0,
-            "Taahhüdün tamamlandığı gün": round(bt["completion_time"] / 24, 1) if bt and bt["completion_time"] else "—",
+            "Taahhüdün tamamlandığı gün": round(bt["completion_time"] / 24, 1) if bt and bt["completion_time"] else None,
         })
     st.dataframe(pd.DataFrame(satirlar), width="stretch", hide_index=True)
 

@@ -20,7 +20,8 @@ import simpy
 def ihtiyac_hesapla(nufus, gun, hane_buyuklugu, bebek_orani_yuzde, koli_tipleri):
     """Etkilenen kişi sayısı ve destek süresinden koli tipi bazında ihtiyacı hesaplar.
 
-    koli_tipleri öğesi: {"ad", "hedef", "birim_per_koli", "kapsama_gun"}
+    koli_tipleri öğesi: {"ad", "hedef", "birim_per_koli", "kapsama_gun", ["katsayi"]}
+    katsayi: afet türüne göre çarpan (0 = bu afette gerekmez); verilmezse 1.
     Dönüş: her tip için {"ad", "birim", "tur", "koli"}; tur = dağıtım turu sayısı.
     """
     birimler = {
@@ -33,9 +34,10 @@ def ihtiyac_hesapla(nufus, gun, hane_buyuklugu, bebek_orani_yuzde, koli_tipleri)
         birim = birimler.get(k["hedef"], nufus)
         kap = int(k["kapsama_gun"] or 0)
         tur = 1 if kap <= 0 else math.ceil(gun / kap)
-        koli_per_tur = math.ceil(birim / max(1, k["birim_per_koli"]))
+        kats = float(k.get("katsayi", 1))
+        koli_per_tur = math.ceil(kats * birim / max(1, k["birim_per_koli"]))
         sonuc.append({"ad": k["ad"], "birim": birim, "tur": tur,
-                      "koli_per_tur": koli_per_tur, "koli": koli_per_tur * tur,
+                      "koli_per_tur": koli_per_tur, "koli": koli_per_tur * tur, "katsayi": kats,
                       "kapsama_gun": kap})
     return sonuc
 

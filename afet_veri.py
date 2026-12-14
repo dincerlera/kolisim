@@ -59,29 +59,42 @@ KAYNAKLAR = {
 # ifadesi (IFRC, 2020, s. 17) alınmış; üst sınırlar 180 günü aşmayacak şekilde
 # ani başlangıçlı afetler için kısa, yavaş başlangıçlı afetler için uzun seçilmiştir.
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# AFET TÜRÜNE GÖRE KOLİ PROFİLİ (katsayı: 0 = gerekmez, 1 = standart)
+# Gerekçe: Sphere barınma standardı 4'teki ev eşyaları (battaniye, yatak, su kabı) konutunu ya da
+# ev eşyasını kaybeden / tahliye edilen haneler içindir. Ani başlangıçlı ve fiziksel yıkıma yol açan
+# afetlerde (Van Wassenhove, 2006) dört koli tipinin tamamı gerekir. Kuraklık ve salgın gibi yavaş
+# başlangıçlı afetlerde nüfus genellikle konutunda kalır; gıda, hijyen ve bebek bakım ihtiyacı
+# sürerken battaniye/ev eşyası kiti beklenmez. Katsayılar MODEL VARSAYIMIDIR ve arayüzde değiştirilebilir.
+# Soğuk iklim / kış: Sphere, soğuk iklimde ek battaniye ve ısı yalıtımı öngörür -> su ve battaniye katsayısı x2.
+# ---------------------------------------------------------------------------
+PROFIL_BARINMA_KAYBI = {"Temel Gıda": 1, "Hijyen": 1, "Bebek Bakım": 1, "Su ve Battaniye": 1}
+PROFIL_YERINDE = {"Temel Gıda": 1, "Hijyen": 1, "Bebek Bakım": 1, "Su ve Battaniye": 0}
+SOGUK_IKLIM_KATSAYISI = {"Su ve Battaniye": 2}
+
 AFET_TURLERI = [
     # ad, EM-DAT grup / alt grup, (min, max, varsayılan gün), açıklama
-    {"ad": "Deprem", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (30, 180, 90),
+    {"ad": "Deprem", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (30, 180, 90),
      "not": "Ani başlangıçlı; barınma kaybı yaygın olduğundan destek uzun sürer."},
-    {"ad": "Volkanik aktivite", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (14, 120, 45),
+    {"ad": "Volkanik aktivite", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (14, 120, 45),
      "not": "Tahliye süresine bağlı olarak değişir."},
-    {"ad": "Kütle hareketi – kuru (kaya düşmesi vb.)", "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (7, 60, 21),
+    {"ad": "Kütle hareketi – kuru (kaya düşmesi vb.)", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Jeofiziksel", "gun": (7, 60, 21),
      "not": "Genellikle yerel ölçekli."},
-    {"ad": "Sel / taşkın", "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (15, 90, 30),
+    {"ad": "Sel / taşkın", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (15, 90, 30),
      "not": "Su çekilip konutlar kullanılabilir olana kadar."},
-    {"ad": "Kütle hareketi – ıslak (heyelan, çamur akması)", "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (7, 60, 21),
+    {"ad": "Kütle hareketi – ıslak (heyelan, çamur akması)", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Hidrolojik", "gun": (7, 60, 21),
      "not": "Genellikle yerel ölçekli."},
-    {"ad": "Fırtına (kasırga, tropik fırtına vb.)", "vw": "Doğal, ani", "grup": "Doğal / Meteorolojik", "gun": (7, 60, 21),
+    {"ad": "Fırtına (kasırga, tropik fırtına vb.)", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani", "grup": "Doğal / Meteorolojik", "gun": (7, 60, 21),
      "not": "Ani başlangıçlı; altyapı onarımına bağlı."},
-    {"ad": "Aşırı sıcaklık (soğuk / sıcak hava dalgası)", "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Meteorolojik", "gun": (7, 45, 14),
+    {"ad": "Aşırı sıcaklık (soğuk / sıcak hava dalgası)", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Meteorolojik", "gun": (7, 45, 14),
      "not": "Olayın süresiyle sınırlı."},
-    {"ad": "Kuraklık", "vw": "Doğal, yavaş", "grup": "Doğal / Klimatolojik", "gun": (60, 180, 120),
+    {"ad": "Kuraklık", "profil": PROFIL_YERINDE, "vw": "Doğal, yavaş", "grup": "Doğal / Klimatolojik", "gun": (60, 180, 120),
      "not": "Yavaş başlangıçlı; uzun süreli gıda desteği."},
-    {"ad": "Orman yangını", "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Klimatolojik", "gun": (7, 45, 14),
+    {"ad": "Orman yangını", "profil": PROFIL_BARINMA_KAYBI, "vw": "Doğal, ani (varsayım)", "grup": "Doğal / Klimatolojik", "gun": (7, 45, 14),
      "not": "Tahliye ve geri dönüş süresine bağlı."},
-    {"ad": "Salgın", "vw": "Doğal, yavaş (varsayım)", "grup": "Doğal / Biyolojik", "gun": (30, 180, 90),
+    {"ad": "Salgın", "profil": PROFIL_YERINDE, "vw": "Doğal, yavaş (varsayım)", "grup": "Doğal / Biyolojik", "gun": (30, 180, 90),
      "not": "Hijyen ihtiyacı belirgin biçimde artar."},
-    {"ad": "Endüstriyel kaza (kimyasal, patlama vb.)", "vw": "İnsan kaynaklı, ani", "grup": "Teknolojik / Endüstriyel kaza", "gun": (7, 60, 14),
+    {"ad": "Endüstriyel kaza (kimyasal, patlama vb.)", "profil": PROFIL_BARINMA_KAYBI, "vw": "İnsan kaynaklı, ani", "grup": "Teknolojik / Endüstriyel kaza", "gun": (7, 60, 14),
      "not": "Tahliye bölgesinin büyüklüğüne bağlı."},
 ]
 
